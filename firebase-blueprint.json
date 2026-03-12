@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "A student in the computer science department",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the student" },
+        "yearGroup": { "type": "integer", "description": "Year group (7-13)" },
+        "class": { "type": "string", "description": "Class identifier" },
+        "email": { "type": "string", "format": "email" }
+      },
+      "required": ["name", "yearGroup", "class"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "An assessment or test given to students",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "yearGroup": { "type": "integer" },
+        "description": { "type": "string" }
+      },
+      "required": ["title", "date", "yearGroup"]
+    },
+    "Mark": {
+      "title": "Mark",
+      "description": "A grade achieved by a student in an assessment",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "assessmentId": { "type": "string" },
+        "grade": { "type": "string", "description": "The grade (O/SA/A/AT/B/SB, 1-9, or 1-7)" },
+        "comment": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "assessmentId", "grade", "teacherId", "createdAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "A teacher in the department",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "teacher"] }
+      },
+      "required": ["name", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/students": { "schema": "Student", "description": "Collection of students" },
+    "/assessments": { "schema": "Assessment", "description": "Collection of assessments" },
+    "/marks": { "schema": "Mark", "description": "Collection of assessment marks" },
+    "/teachers": { "schema": "Teacher", "description": "Collection of teachers" }
+  }
+}

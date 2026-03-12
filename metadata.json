@@ -1,0 +1,5 @@
+{
+  "name": "CS Department Data Tracker",
+  "description": "A comprehensive tool for computer science teachers to track student progress, manage assessments, and visualize performance across Year 7-13.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: students
+    // Fields: name (string), yearGroup (int), class (string), email (string)
+    //
+    // Collection: assessments
+    // Fields: title (string), date (string), yearGroup (int), description (string)
+    //
+    // Collection: marks
+    // Fields: studentId (string), assessmentId (string), grade (string), comment (string), teacherId (string), createdAt (string)
+    //
+    // Collection: teachers
+    // Fields: name (string), email (string), role (string)
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "cs.bisbudapest@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isTeacher() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.role == 'teacher' || isAdmin());
+    }
+
+    // Validation Functions
+    function isValidStudent(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.yearGroup is int && data.yearGroup >= 7 && data.yearGroup <= 13 &&
+             data.class is string && data.class.size() > 0;
+    }
+
+    function isValidAssessment(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.yearGroup is int && data.yearGroup >= 7 && data.yearGroup <= 13;
+    }
+
+    function isValidMark(data) {
+      return data.studentId is string && data.assessmentId is string &&
+             data.grade is string && data.grade.size() > 0 && data.grade.size() < 50 &&
+             data.teacherId == request.auth.uid;
+    }
+
+    // Rules
+    match /students/{studentId} {
+      allow read, write: if true;
+    }
+
+    match /assessments/{assessmentId} {
+      allow read, write: if true;
+    }
+
+    match /marks/{markId} {
+      allow read, write: if true;
+    }
+
+    match /teachers/{teacherId} {
+      allow read, write: if true;
+    }
+  }
+}
